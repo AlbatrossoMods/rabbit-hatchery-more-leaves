@@ -2,13 +2,13 @@ using Sons.Inventory;
 
 namespace RabbitHatcheryMod.Patches;
 
-internal static class RabbitHutchFoodStoragePatch
+internal static class RabbitHutchFoodTryAddItemPatch
 {
-    internal static void Postfix(InWorldLayoutItemGroup __instance, StructureStorage storage)
+    internal static void Prefix(InWorldLayoutItemGroup __instance, int itemId)
     {
         try
         {
-            RabbitHatcheryFeature.RouteStorageAssigned(__instance, storage);
+            RabbitHatcheryFeature.RouteTryAddItem(__instance, itemId);
         }
         catch (Exception exception)
         {

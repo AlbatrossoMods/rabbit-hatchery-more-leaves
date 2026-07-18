@@ -7,7 +7,7 @@ This project follows the official RedLoader template and documentation inspected
 | RedLoader | `0.8.6` | Latest official GitHub release at project creation; pinned as `loaderVersion` in `manifest.json`. |
 | RedLoader.Templates | `1.2.7` | Latest official NuGet template package; its project targets `net6` and uses the `_RedLoader/net6` and `_RedLoader/Game` paths. |
 | .NET SDK | `6.0.424` | Verified build SDK in the CrossOver build bottle; the official template targets `net6` and requires .NET 6. |
-| Sons of the Forest | Steam build `20228174` | Local game metadata used to verify `BreedingStructure`, `InWorldLayoutItemGroup.SetStorage`, and `ItemInstanceManager.SetItemMaxCount`. `manifest.json` does not declare `gameVersion`; recheck after game updates. |
+| Sons of the Forest | Steam build `20228174` | Local game metadata used to verify `BreedingStructure`, `InWorldLayoutItemGroup.TryAddItem(ItemInstance, int, int)`, writable `_maxAmount`, and `ItemInstanceManager.SetItemMaxCount`. `manifest.json` does not declare `gameVersion`; recheck after game updates. |
 
 ## Verified CrossOver setup
 
@@ -25,23 +25,23 @@ ${SOTF_GAME_DIR}/_RedLoader/Game/*.dll
 
 The reference list mirrors `RedLoader.Templates 1.2.7`. Every reference is marked `Private=false`, and `scripts/package.sh` copies only the mod DLL and manifest into the final ZIP.
 
-## Lifecycle and storage patch
+## Lifecycle and interaction patch
 
 The mod derives from `SonsSdk.SonsMod` and uses these lifecycle methods:
 
 - `OnInitializeMod()` only writes a load message.
-- `OnSdkInitialized()` installs one Harmony postfix for `InWorldLayoutItemGroup.SetStorage(StructureStorage)`.
+- `OnSdkInitialized()` installs one Harmony prefix for `InWorldLayoutItemGroup.TryAddItem(ItemInstance, int, int)`.
 - `OnDeinitializeMod()` removes that mod's Harmony patches and writes an unload message.
 
-The postfix routes only a storage assignment to `RabbitHatcheryFeature`. The feature gets the parent `BreedingStructure`, compares the layout group with `_foodStorage`, and calls `storage.ItemInstanceManager.SetItemMaxCount(layoutGroup.ItemId, 500)`. It never reads or changes `_rabbitStorage`.
+The prefix routes only an item-add attempt to `RabbitHatcheryFeature`. The feature gets the parent `BreedingStructure`, compares the layout group with `_foodStorage`, and confirms that the requested item matches the group's item ID. Before the stock method continues, it sets the group's `_maxAmount` and its available item-manager maximum to `500`. It never reads or changes `_rabbitStorage`.
 
 No update callbacks, scene callbacks, SDK event subscriptions, prefab work, asset loading, UI, commands, custom networking, serializer changes, or broad storage patches are used. The stock client request, host authority, Bolt replication, and save flow are unchanged.
 
 ## Multiplayer and runtime status
 
-Each modded machine raises its local Rabbit Hutch food capacity to 500. For clients to add leaves beyond 12, the host and all active clients need the mod: an unmodded client retains the stock local 12-leaf capacity check before it sends the stock request to the host. With host-only installation, the host can use the larger local capacity, but vanilla clients are limited to that stock check.
+The first leaf-add interaction on each modded machine raises the local Rabbit Hutch food capacity and counter maximum to 500. For clients to add leaves beyond 12, the host and all active clients need the mod: an unmodded client retains the stock local 12-leaf capacity check before it sends the stock request to the host. With host-only installation, the host can use the larger local capacity, but vanilla clients are limited to that stock check.
 
-The Release build and static project checks are verified for this baseline. The comprehensive in-game single-player, save/load, and multiplayer matrix has not been executed and is not claimed here.
+The Release build and static project checks are verified for this baseline. A manual single-player save/load check added 150 leaves after the first interaction and then removed them all; the counter remained correct. The maximum of an untouched saved Hutch can still display 12 until its first leaf-add interaction. Multiplayer and rabbit-consumption behavior have not been tested and are not claimed here.
 
 ## Official sources
 

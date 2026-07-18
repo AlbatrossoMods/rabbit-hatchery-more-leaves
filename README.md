@@ -189,12 +189,13 @@ No script installs RedLoader or changes the game automatically.
 
 - The capacity change applies only to Rabbit Hutch food leaves: `12` becomes `500`.
 - The Rabbit Hutch retains the stock visual layout of 12 leaf slots. The mod does not add visual slots or assets.
-- Every modded machine raises its own local food capacity. The host remains authoritative through the stock storage and Bolt flow.
+- The first leaf-add interaction on each Rabbit Hutch raises its local food capacity and counter maximum to `500`. The host remains authoritative through the stock storage and Bolt flow.
+- An untouched Rabbit Hutch loaded from an existing save can display the stock maximum of `12` until its first leaf-add interaction. Updating that cold display is a known follow-up task.
 - In single-player, install the mod normally.
 - For multiplayer players to add leaves beyond 12, install the mod on the host and every active client. A vanilla client keeps its local 12-leaf check and may not send an add request after that point.
 - With the mod only on the host, the host can use the higher local capacity, but vanilla clients are limited as described above. The mod does not add a separate host-only networking protocol.
 
-The comprehensive runtime matrix has not been executed yet. The supported baseline is the Steam build and RedLoader version recorded in [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md).
+Single-player save/load testing verified adding 150 leaves and removing them again after the first interaction; the comprehensive multiplayer matrix has not been executed. The supported baseline is the Steam build and RedLoader version recorded in [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md).
 
 ## Remove the mod
 

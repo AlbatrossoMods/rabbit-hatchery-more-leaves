@@ -17,10 +17,7 @@ public sealed class RabbitHatcheryFeature
     private HarmonyLib.Harmony? _harmony;
     private bool _isEnabled;
     private bool _hasLoggedPatchFailure;
-    private bool _hasLoggedMissingLayoutGroup;
-    private bool _hasLoggedMissingStorage;
-    private bool _hasLoggedInvalidLeafItemId;
-    private bool _hasLoggedMissingItemInstanceManager;
+    private bool _hasLoggedCapacityApplication;
 
     public RabbitHatcheryFeature(Action<string> log)
     {
@@ -39,24 +36,24 @@ public sealed class RabbitHatcheryFeature
         try
         {
             harmony = new HarmonyLib.Harmony(HarmonyId);
-            var setStorageMethod = AccessTools.Method(
+            var tryAddItemMethod = AccessTools.Method(
                 typeof(InWorldLayoutItemGroup),
-                nameof(InWorldLayoutItemGroup.SetStorage),
-                new[] { typeof(StructureStorage) });
+                nameof(InWorldLayoutItemGroup.TryAddItem),
+                new[] { typeof(ItemInstance), typeof(int), typeof(int) });
 
-            if (setStorageMethod is null)
+            if (tryAddItemMethod is null)
             {
                 throw new MissingMethodException(
                     typeof(InWorldLayoutItemGroup).FullName,
-                    nameof(InWorldLayoutItemGroup.SetStorage));
+                    nameof(InWorldLayoutItemGroup.TryAddItem));
             }
 
-            var postfix = new HarmonyMethod(
-                typeof(RabbitHutchFoodStoragePatch),
-                nameof(RabbitHutchFoodStoragePatch.Postfix));
+            var prefix = new HarmonyMethod(
+                typeof(RabbitHutchFoodTryAddItemPatch),
+                nameof(RabbitHutchFoodTryAddItemPatch.Prefix));
 
             _activeFeature = this;
-            harmony.Patch(setStorageMethod, postfix: postfix);
+            harmony.Patch(tryAddItemMethod, prefix: prefix);
             _harmony = harmony;
             _isEnabled = true;
         }
@@ -100,9 +97,9 @@ public sealed class RabbitHatcheryFeature
         _isEnabled = false;
     }
 
-    internal static void RouteStorageAssigned(InWorldLayoutItemGroup? layoutGroup, StructureStorage? storage)
+    internal static void RouteTryAddItem(InWorldLayoutItemGroup? layoutGroup, int itemId)
     {
-        _activeFeature?.TryApplyCapacity(layoutGroup, storage);
+        _activeFeature?.TryApplyCapacity(layoutGroup, itemId);
     }
 
     internal static void ReportPatchFailure(Exception exception)
@@ -116,17 +113,10 @@ public sealed class RabbitHatcheryFeature
         }
     }
 
-    private void TryApplyCapacity(InWorldLayoutItemGroup? layoutGroup, StructureStorage? storage)
+    private void TryApplyCapacity(InWorldLayoutItemGroup? layoutGroup, int itemId)
     {
-        if (layoutGroup == null)
+        if (layoutGroup == null || itemId <= 0 || itemId != layoutGroup.ItemId)
         {
-            LogMissingLayoutGroup();
-            return;
-        }
-
-        if (storage == null)
-        {
-            LogMissingStorage();
             return;
         }
 
@@ -137,22 +127,9 @@ public sealed class RabbitHatcheryFeature
             return;
         }
 
-        var leafItemId = layoutGroup.ItemId;
-        var itemInstanceManager = storage.ItemInstanceManager;
-
-        if (leafItemId <= 0)
-        {
-            LogInvalidLeafItemId(leafItemId);
-            return;
-        }
-
-        if (itemInstanceManager == null)
-        {
-            LogMissingItemInstanceManager();
-            return;
-        }
-
-        itemInstanceManager.SetItemMaxCount(leafItemId, LeafCapacity);
+        layoutGroup._maxAmount = LeafCapacity;
+        layoutGroup.Storage?.ItemInstanceManager?.SetItemMaxCount(itemId, LeafCapacity);
+        LogCapacityApplication();
     }
 
     private void LogPatchFailure(Exception exception)
@@ -172,47 +149,14 @@ public sealed class RabbitHatcheryFeature
         }
     }
 
-    private void LogMissingLayoutGroup()
+    private void LogCapacityApplication()
     {
-        if (_hasLoggedMissingLayoutGroup)
+        if (_hasLoggedCapacityApplication)
         {
             return;
         }
 
-        _hasLoggedMissingLayoutGroup = true;
-        _log("Rabbit Hutch food leaf capacity was not applied because the layout group is unavailable.");
-    }
-
-    private void LogMissingStorage()
-    {
-        if (_hasLoggedMissingStorage)
-        {
-            return;
-        }
-
-        _hasLoggedMissingStorage = true;
-        _log("Rabbit Hutch food leaf capacity was not applied because the storage is unavailable.");
-    }
-
-    private void LogInvalidLeafItemId(int leafItemId)
-    {
-        if (_hasLoggedInvalidLeafItemId)
-        {
-            return;
-        }
-
-        _hasLoggedInvalidLeafItemId = true;
-        _log($"Rabbit Hutch food leaf capacity was not applied because the leaf item ID is invalid ({leafItemId}).");
-    }
-
-    private void LogMissingItemInstanceManager()
-    {
-        if (_hasLoggedMissingItemInstanceManager)
-        {
-            return;
-        }
-
-        _hasLoggedMissingItemInstanceManager = true;
-        _log("Rabbit Hutch food leaf capacity was not applied because the item instance manager is unavailable.");
+        _hasLoggedCapacityApplication = true;
+        _log($"Rabbit Hutch food leaf capacity set to {LeafCapacity}.");
     }
 }
