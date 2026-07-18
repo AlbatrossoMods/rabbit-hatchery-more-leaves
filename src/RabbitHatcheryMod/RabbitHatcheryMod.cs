@@ -13,7 +13,7 @@ public sealed class RabbitHatcheryMod : SonsMod
 
     protected override void OnInitializeMod()
     {
-        Log("Rabbit Hatchery Mod loaded.");
+        Log("Rabbit Hatchery More Leaves loaded.");
     }
 
     protected override void OnSdkInitialized()
@@ -21,11 +21,11 @@ public sealed class RabbitHatcheryMod : SonsMod
         try
         {
             _rabbitHatcheryFeature.Enable();
-            Log("Rabbit Hatchery Mod food capacity feature enabled.");
+            Log("Rabbit Hatchery More Leaves food capacity feature enabled.");
         }
         catch (Exception exception)
         {
-            Log($"Rabbit Hatchery Mod food capacity feature could not be enabled: {exception}");
+            Log($"Rabbit Hatchery More Leaves food capacity feature could not be enabled: {exception}");
         }
     }
 
@@ -37,10 +37,10 @@ public sealed class RabbitHatcheryMod : SonsMod
         }
         catch (Exception exception)
         {
-            Log($"Rabbit Hatchery Mod food capacity feature could not be disabled: {exception}");
+            Log($"Rabbit Hatchery More Leaves food capacity feature could not be disabled: {exception}");
             return;
         }
 
-        Log("Rabbit Hatchery Mod unloaded.");
+        Log("Rabbit Hatchery More Leaves unloaded.");
     }
 }

@@ -1,6 +1,6 @@
-# Rabbit Hatchery Mod
+# Rabbit Hatchery More Leaves
 
-Rabbit Hatchery Mod is a Sons of the Forest mod for RedLoader that raises the Rabbit Hutch food leaf capacity from 12 to 500. It changes only the food storage attached to a `BreedingStructure`; rabbit storage is not changed.
+Rabbit Hatchery More Leaves is a Sons of the Forest mod for RedLoader that raises the Rabbit Hutch food leaf capacity from 12 to 500. It changes only the food storage attached to a `BreedingStructure`; rabbit storage is not changed.
 
 The mod has no UI, commands, prefab or asset changes, custom networking, serializer changes, breeding changes, or food-consumption changes. The stock storage request, host authority, Bolt replication, and save flow remain responsible for the stored count.
 
