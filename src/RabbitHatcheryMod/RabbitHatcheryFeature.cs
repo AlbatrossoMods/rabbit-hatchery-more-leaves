@@ -36,24 +36,24 @@ public sealed class RabbitHatcheryFeature
         try
         {
             harmony = new HarmonyLib.Harmony(HarmonyId);
-            var tryAddItemMethod = AccessTools.Method(
+            var refreshItemsMethod = AccessTools.Method(
                 typeof(InWorldLayoutItemGroup),
-                nameof(InWorldLayoutItemGroup.TryAddItem),
-                new[] { typeof(ItemInstance), typeof(int), typeof(int) });
+                nameof(InWorldLayoutItemGroup.RefreshItems),
+                Type.EmptyTypes);
 
-            if (tryAddItemMethod is null)
+            if (refreshItemsMethod is null)
             {
                 throw new MissingMethodException(
                     typeof(InWorldLayoutItemGroup).FullName,
-                    nameof(InWorldLayoutItemGroup.TryAddItem));
+                    nameof(InWorldLayoutItemGroup.RefreshItems));
             }
 
-            var prefix = new HarmonyMethod(
-                typeof(RabbitHutchFoodTryAddItemPatch),
-                nameof(RabbitHutchFoodTryAddItemPatch.Prefix));
+            var refreshItemsPrefix = new HarmonyMethod(
+                typeof(RabbitHutchFoodRefreshItemsPatch),
+                nameof(RabbitHutchFoodRefreshItemsPatch.Prefix));
 
             _activeFeature = this;
-            harmony.Patch(tryAddItemMethod, prefix: prefix);
+            harmony.Patch(refreshItemsMethod, prefix: refreshItemsPrefix);
             _harmony = harmony;
             _isEnabled = true;
         }
@@ -97,9 +97,9 @@ public sealed class RabbitHatcheryFeature
         _isEnabled = false;
     }
 
-    internal static void RouteTryAddItem(InWorldLayoutItemGroup? layoutGroup, int itemId)
+    internal static void RouteCapacityCheck(InWorldLayoutItemGroup? layoutGroup)
     {
-        _activeFeature?.TryApplyCapacity(layoutGroup, itemId);
+        _activeFeature?.TryApplyCapacity(layoutGroup);
     }
 
     internal static void ReportPatchFailure(Exception exception)
@@ -113,9 +113,9 @@ public sealed class RabbitHatcheryFeature
         }
     }
 
-    private void TryApplyCapacity(InWorldLayoutItemGroup? layoutGroup, int itemId)
+    private void TryApplyCapacity(InWorldLayoutItemGroup? layoutGroup)
     {
-        if (layoutGroup == null || itemId <= 0 || itemId != layoutGroup.ItemId)
+        if (layoutGroup == null || layoutGroup.ItemId <= 0)
         {
             return;
         }
@@ -128,7 +128,7 @@ public sealed class RabbitHatcheryFeature
         }
 
         layoutGroup._maxAmount = LeafCapacity;
-        layoutGroup.Storage?.ItemInstanceManager?.SetItemMaxCount(itemId, LeafCapacity);
+        layoutGroup.Storage?.ItemInstanceManager?.SetItemMaxCount(layoutGroup.ItemId, LeafCapacity);
         LogCapacityApplication();
     }
 

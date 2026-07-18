@@ -2,7 +2,7 @@
   "$schema": "https://raw.githubusercontent.com/ToniMacaroni/RedLoader/main/MetadataSchema.json",
   "id": "RabbitHatcheryMod",
   "name": "Rabbit Hatchery Mod",
-  "author": "Rabbit Hatchery Mod Team",
+  "author": "Albatrosso",
   "version": "0.1.0",
   "description": "Raises Rabbit Hutch food leaf capacity from 12 to 500.",
   "loaderVersion": "0.8.6",

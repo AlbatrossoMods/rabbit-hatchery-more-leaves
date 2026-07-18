@@ -31,7 +31,7 @@ src/RabbitHatcheryMod/
   RabbitHatcheryFeature.cs
   ModConfiguration.cs
   Patches/
-    RabbitHutchFoodStoragePatch.cs
+    RabbitHutchFoodRefreshItemsPatch.cs
   manifest.json
 scripts/
   check-env.sh
@@ -72,24 +72,16 @@ export SOTF_GAME_DIR='C:/Program Files (x86)/Steam/steamapps/common/Sons Of The 
 
 The scripts and MSBuild project reject a path that does not contain `SonsOfTheForest.exe`.
 
-## CrossOver build bottle
+## Build with CrossOver
 
-The project can build against game files in one bottle while running the SDK from a separate build bottle. The tested setup uses:
-
-```text
-Game bottle:  /Users/nikita/Library/Application Support/CrossOver/Bottles/Steam
-Build bottle: Rabbit Hatchery Build
-SDK:          C:\dotnet\dotnet.exe
-```
-
-Set the host path for environment/deploy checks and the Windows path for MSBuild references:
+The project can build against game files in one bottle while running the .NET SDK from a separate build bottle. Set the host path for environment/deploy checks and the Windows path for MSBuild references:
 
 ```bash
-export CROSSOVER_APP='/Users/nikita/Applications/CrossOver.app'
-export CROSSOVER_BOTTLE='Rabbit Hatchery Build'
+export CROSSOVER_APP='/Applications/CrossOver.app'
+export CROSSOVER_BOTTLE='Your Build Bottle'
 export DOTNET_CMD="$PWD/scripts/crossover-dotnet.sh"
-export SOTF_GAME_DIR='/Users/nikita/Library/Application Support/CrossOver/Bottles/Steam/drive_c/Program Files (x86)/Steam/steamapps/common/Sons Of The Forest'
-export SOTF_GAME_DIR_WIN='Y:\Library\Application Support\CrossOver\Bottles\Steam\drive_c\Program Files (x86)\Steam\steamapps\common\Sons Of The Forest'
+export SOTF_GAME_DIR='/path/to/bottle/drive_c/Program Files (x86)/Steam/steamapps/common/Sons Of The Forest'
+export SOTF_GAME_DIR_WIN='C:\Program Files (x86)\Steam\steamapps\common\Sons Of The Forest'
 ```
 
 `SOTF_GAME_DIR` is used for host-side executable checks and explicit deploy. `SOTF_GAME_DIR_WIN` is passed to MSBuild inside CrossOver. Verify the SDK wrapper with:
@@ -189,13 +181,12 @@ No script installs RedLoader or changes the game automatically.
 
 - The capacity change applies only to Rabbit Hutch food leaves: `12` becomes `500`.
 - The Rabbit Hutch retains the stock visual layout of 12 leaf slots. The mod does not add visual slots or assets.
-- The first leaf-add interaction on each Rabbit Hutch raises its local food capacity and counter maximum to `500`. The host remains authoritative through the stock storage and Bolt flow.
-- An untouched Rabbit Hutch loaded from an existing save can display the stock maximum of `12` until its first leaf-add interaction. Updating that cold display is a known follow-up task.
+- The stock layout refresh raises each Rabbit Hutch food capacity and counter maximum to `500` before the counter is shown. The host remains authoritative through the stock storage and Bolt flow.
 - In single-player, install the mod normally.
 - For multiplayer players to add leaves beyond 12, install the mod on the host and every active client. A vanilla client keeps its local 12-leaf check and may not send an add request after that point.
 - With the mod only on the host, the host can use the higher local capacity, but vanilla clients are limited as described above. The mod does not add a separate host-only networking protocol.
 
-Single-player save/load testing verified adding 150 leaves and removing them again after the first interaction; the comprehensive multiplayer matrix has not been executed. The supported baseline is the Steam build and RedLoader version recorded in [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md).
+For a manual single-player smoke test, open a Rabbit Hutch, confirm that its leaf counter has a maximum of 500, add more than 12 leaves, then remove the added leaves. Multiplayer and rabbit food-consumption behavior are outside the currently verified scope. The supported baseline is the Steam build and RedLoader version recorded in [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md).
 
 ## Remove the mod
 
