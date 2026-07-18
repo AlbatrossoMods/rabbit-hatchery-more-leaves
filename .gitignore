@@ -1,0 +1,48 @@
+# .NET build output
+[Bb]in/
+[Oo]bj/
+*.dll
+*.exe
+*.pdb
+*.mdb
+*.cache
+project.assets.json
+*.nuget.g.props
+*.nuget.g.targets
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# JetBrains Rider
+.idea/
+*.sln.iml
+
+# RedLoader and Sons of the Forest files
+_RedLoader/
+**/_RedLoader/
+Mods/
+**/Mods/
+SonsOfTheForest.exe
+
+# Generated packaging and deployment files
+dist/*.zip
+dist/package-staging/
+dist/deploy-staging/
+*.log
+*.tmp
+*.temp
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# Local developer configuration
+.env
+.env.*
+!*.env.example

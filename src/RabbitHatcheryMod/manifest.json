@@ -1,0 +1,12 @@
+{
+  "$schema": "https://raw.githubusercontent.com/ToniMacaroni/RedLoader/main/MetadataSchema.json",
+  "id": "RabbitHatcheryMod",
+  "name": "Rabbit Hatchery Mod",
+  "author": "Rabbit Hatchery Mod Team",
+  "version": "0.1.0",
+  "description": "Infrastructure-only RedLoader mod scaffold for future Rabbit Hatchery work.",
+  "loaderVersion": "0.8.6",
+  "platform": "Client",
+  "type": "Mod",
+  "url": "https://example.com/rabbit-hatchery-mod"
+}
