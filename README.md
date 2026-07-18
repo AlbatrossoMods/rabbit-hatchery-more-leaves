@@ -1,8 +1,8 @@
 # Rabbit Hatchery Mod
 
-Rabbit Hatchery Mod is an infrastructure-only Sons of the Forest mod scaffold for RedLoader. The current build loads as a `SonsMod`, writes lifecycle messages to the RedLoader log, and contains an empty `RabbitHatcheryFeature` placeholder.
+Rabbit Hatchery Mod is a Sons of the Forest mod for RedLoader that raises the Rabbit Hutch food leaf capacity from 12 to 500. It changes only the food storage attached to a `BreedingStructure`; rabbit storage is not changed.
 
-There is deliberately no Rabbit Hatchery behavior, Harmony patch, game hook, prefab change, asset, UI, configuration entry, or game command in this project.
+The mod has no UI, commands, prefab or asset changes, custom networking, serializer changes, breeding changes, or food-consumption changes. The stock storage request, host authority, Bolt replication, and save flow remain responsible for the stored count.
 
 ## Requirements
 
@@ -17,6 +17,7 @@ The compatibility baseline recorded on 2026-07-17 is:
 - RedLoader release: `0.8.6`.
 - RedLoader template: `RedLoader.Templates 1.2.7`.
 - Target framework: `net6` / .NET 6 SDK.
+- Sons of the Forest Steam build: `20228174`.
 
 See [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md) for the official source links and the reference layout.
 
@@ -29,6 +30,8 @@ src/RabbitHatcheryMod/
   RabbitHatcheryMod.cs
   RabbitHatcheryFeature.cs
   ModConfiguration.cs
+  Patches/
+    RabbitHutchFoodStoragePatch.cs
   manifest.json
 scripts/
   check-env.sh
@@ -182,7 +185,20 @@ ${SOTF_GAME_DIR}/Mods/RabbitHatcheryMod/manifest.json
 
 No script installs RedLoader or changes the game automatically.
 
+## Behavior and multiplayer
+
+- The capacity change applies only to Rabbit Hutch food leaves: `12` becomes `500`.
+- The Rabbit Hutch retains the stock visual layout of 12 leaf slots. The mod does not add visual slots or assets.
+- Every modded machine raises its own local food capacity. The host remains authoritative through the stock storage and Bolt flow.
+- In single-player, install the mod normally.
+- For multiplayer players to add leaves beyond 12, install the mod on the host and every active client. A vanilla client keeps its local 12-leaf check and may not send an add request after that point.
+- With the mod only on the host, the host can use the higher local capacity, but vanilla clients are limited as described above. The mod does not add a separate host-only networking protocol.
+
+The comprehensive runtime matrix has not been executed yet. The supported baseline is the Steam build and RedLoader version recorded in [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md).
+
 ## Remove the mod
+
+Before removing the mod, if a Rabbit Hutch contains more than 12 leaves, let the stock game consume the excess or back up the save. Vanilla behavior may not handle a stored count above 12 as intended after removal.
 
 Close the game and remove only these two installed paths:
 
@@ -211,9 +227,9 @@ The full check performs project structure validation, manifest validation, envir
 
 ## Manifest and versions
 
-`manifest.json` follows the current RedLoader metadata schema and pins `loaderVersion` to `0.8.6`. No `gameVersion` is declared because this infrastructure-only scaffold intentionally does not pin a game version. Add the actual supported game version only after checking the installed game and RedLoader-generated assemblies.
+`manifest.json` follows the current RedLoader metadata schema and pins `loaderVersion` to `0.8.6`. No `gameVersion` is declared; the code is compiled against the recorded Steam build `20228174` baseline and should be checked again after game or RedLoader updates.
 
-The schema requires a URL. This autonomous scaffold uses the reserved `example.com` URL because no project distribution URL was supplied. Replace it before publishing the mod.
+The schema requires a URL. This mod uses the reserved `example.com` URL because no project distribution URL was supplied. Replace it before publishing the mod.
 
 ## Official references
 

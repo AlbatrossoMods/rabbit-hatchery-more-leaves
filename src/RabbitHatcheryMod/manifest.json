@@ -4,7 +4,7 @@
   "name": "Rabbit Hatchery Mod",
   "author": "Rabbit Hatchery Mod Team",
   "version": "0.1.0",
-  "description": "Infrastructure-only RedLoader mod scaffold for future Rabbit Hatchery work.",
+  "description": "Raises Rabbit Hutch food leaf capacity from 12 to 500.",
   "loaderVersion": "0.8.6",
   "platform": "Client",
   "type": "Mod",
