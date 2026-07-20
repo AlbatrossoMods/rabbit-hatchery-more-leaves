@@ -221,7 +221,7 @@ The full check performs project structure validation, manifest validation, envir
 
 `manifest.json` follows the current RedLoader metadata schema and pins `loaderVersion` to `0.8.6`. No `gameVersion` is declared; the code is compiled against the recorded Steam build `20228174` baseline and should be checked again after game or RedLoader updates.
 
-The schema requires a URL. This mod uses the reserved `example.com` URL because no project distribution URL was supplied. Replace it before publishing the mod.
+The manifest URL points to this GitHub repository, which hosts the source code and releases.
 
 ## Official references
 
